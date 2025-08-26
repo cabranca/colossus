@@ -267,7 +267,7 @@ namespace cabrankengine {
 		constexpr float tilingFactor = 1.f;
 
 		mat4 transform = translate(mat4(1.f), position)
-			* rotate(mat4(1.f), radians(rotation), { 0.f, 0.f, 1.f })
+			* rotate(mat4(1.f), rotation, { 0.f, 0.f, 1.f })
 			* scale(mat4(1.f), { size, 1.f }
 			);
 
@@ -331,7 +331,7 @@ namespace cabrankengine {
 		}
 
 		mat4 transform = translate(mat4(1.f), position) 
-			* rotate(mat4(1.f), radians(rotation), { 0.f, 0.f, 1.f }) 
+			* rotate(mat4(1.f), rotation, { 0.f, 0.f, 1.f }) 
 			* scale(mat4(1.f), { size, 1.f }
 			);
 

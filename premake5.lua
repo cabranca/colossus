@@ -1,6 +1,6 @@
 workspace "Cabrankengine"
     architecture "x64"
-    startproject "Sandbox"
+    startproject "Colossus"
 
     configurations {"Debug", "Release"}
 
@@ -59,6 +59,40 @@ project "Cabrankengine"
 
 project "Sandbox"
     location "Sandbox"
+    kind "ConsoleApp"
+    language "C++"
+    cppdialect "C++20"
+    staticruntime "off"
+
+    targetdir("bin/" .. outputdir .. "/%{prj.name}")
+    objdir("bin-int/" .. outputdir .. "/%{prj.name}")
+
+    files {"%{prj.name}/src/**.h", "%{prj.name}/src/**.cpp"}
+    includedirs {"Cabrankengine/vendor/spdlog/include", "Cabrankengine/src", "%{IncludeDir.glm}", "%{IncludeDir.ImGui}"}
+    links {"Cabrankengine", "GLFW", "glad", "ImGui"}
+
+    filter "system:windows"
+        systemversion "latest"
+        buildoptions { "/utf-8" }
+
+    filter "system:linux"
+        systemversion "latest"
+        pic "on"
+        
+        links { "X11", "Xrandr", "Xi", "Xxf86vm", "Xcursor", "pthread", "dl", "GL" }
+        
+    filter "configurations:Debug"
+        defines "CE_DEBUG"
+        runtime "Debug"
+        symbols "on"
+
+    filter "configurations:Release"
+        defines "CE_RELEASE"
+        runtime "Release"
+        optimize "on"
+
+project "Colossus"
+    location "Colossus"
     kind "ConsoleApp"
     language "C++"
     cppdialect "C++20"
