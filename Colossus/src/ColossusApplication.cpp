@@ -1,6 +1,7 @@
 #include <Cabrankengine.h>
 
 #include <Cabrankengine/Core/EntryPoint.h>
+#include <Cabrankengine/Core/Window.h>
 
 #include "Game.h"
 
@@ -10,6 +11,7 @@ namespace colossus {
 		public:
 			Colossus() {
 				pushLayer(new Game());
+				getWindow().setVSync(false);
 			}
 	};
 

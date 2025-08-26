@@ -7,9 +7,9 @@
 namespace colossus {
 
 	struct Sphere {
-	public:
 		glm::vec2 Position = { 17.5f, 8.f };
 		glm::vec2 Velocity = { 0.f, 0.f };
+		float Mass = 1000;
 		float Radius = 0.1f;
 		bool OnGround = false;
 		float Angle = 0.f;
@@ -36,19 +36,19 @@ namespace colossus {
 			virtual void onImGuiRender() override;
 			virtual void onEvent(cabrankengine::Event& event) override;
 
-	private:
-		void sInput();
-		void sMovement(cabrankengine::Timestep delta);
-		void sCollision();
-		void sRender(cabrankengine::Timestep delta);
+		private:
+			void sInput();
+			void sMovement(cabrankengine::Timestep delta);
+			void sCollision();
+			void sRender(cabrankengine::Timestep delta);
 
-		cabrankengine::OrthographicCameraController m_CameraController;
-		const std::string c_SphereTexturePath = "assets/textures/awesomeface.png";
-		cabrankengine::Ref<cabrankengine::Texture2D> m_SphereTexture;
+			cabrankengine::OrthographicCameraController m_CameraController;
+			const std::string c_SphereTexturePath = "assets/textures/awesomeface.png";
+			cabrankengine::Ref<cabrankengine::Texture2D> m_SphereTexture;
 
-		Sphere m_Sphere;
-		std::vector<Quad> m_TerrainRender;
-		std::vector<Segment> m_Terrain;
+			Sphere m_Sphere;
+			std::vector<Quad> m_TerrainRender;
+			std::vector<Segment> m_Terrain;
 	};
 
 	inline std::vector<Segment> generateTerrain(int count, float length) {
