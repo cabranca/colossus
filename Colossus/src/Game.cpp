@@ -14,7 +14,8 @@ namespace colossus {
 	float GRAVITY = -0.98f;
 	float MU = 1.f;
 
-	Game::Game() : m_CameraController(1280.0f / 720.0f, true) {
+	Game::Game() {
+		m_Player = Player();
 		m_RockTexture = Texture2D::create(c_RockTexturePath);
 		m_Terrain = generateTerrain(100, 0.2f);
 		for (const auto& segment : m_Terrain) m_TerrainRender.push_back(segmentToQuad(segment, 1.f));
@@ -22,7 +23,8 @@ namespace colossus {
 
 	void Game::onUpdate(Timestep delta) {
 		if (m_State == GameState::Playing) {
-			sInput();
+			//sInput();
+			m_Player.onUpdate(delta);
 
 			// --- Física con substeps ---
 			const float fixedDT = 1.0f / 120.0f; // 120 FPS de física
@@ -55,6 +57,12 @@ namespace colossus {
 
 		m_State = static_cast<GameState>(stateIndex);
 
+		if (ImGui::Button("Reset Player")) {
+			m_Player.position = m_Player.initialPosition;
+			m_Player.velocity = vec2(0.f);
+			m_Player.isOnGround = false;
+		}
+
 		if (ImGui::Button("Reset Rock")) {
 			m_Rock.Position = m_Rock.InitialPosition;
 			m_Rock.Velocity = vec2(0.f);
@@ -69,7 +77,7 @@ namespace colossus {
 	}
 
 	void Game::onEvent(Event& event) {
-		m_CameraController.onEvent(event);
+		m_Player.cameraController.onEvent(event);
 	}
 
 	void Game::sInput() {
@@ -100,20 +108,30 @@ namespace colossus {
 			m_Rock.AngularVelocity = tangentialSpeed / m_Rock.Radius;
 		}
 
-		// Actualizamos posición
+		// Actualizamos posición de la roca
 		m_Rock.Position += m_Rock.Velocity * dt;
 
-		// Actualizamos la rotación
+		// Actualizamos la rotación de la roca
 		m_Rock.Rotation += m_Rock.AngularVelocity * dt;
+
+		if (!m_Player.isOnGround) {
+			m_Player.velocity.y += GRAVITY * 2 * dt; // TODO: Add player gravity factor (different from rock)
+		} else {
+			m_Player.velocity.y = 0.f;
+		}
+
+		m_Player.position += m_Player.velocity * dt;
 	}
 
 	void Game::sCollision() {
+		m_Player.isOnGround = false;
 		m_Rock.OnGround = false;
 
 		for (int i = m_Terrain.size() - 1; i >= 0; i--) {
 			const auto& seg = m_Terrain[i];
 
-			if (m_Rock.Position.x + m_Rock.Radius < seg.p0.x || m_Rock.Position.x - m_Rock.Radius > seg.p1.x)
+			if ((m_Rock.Position.x + m_Rock.Radius < seg.p0.x || m_Rock.Position.x - m_Rock.Radius > seg.p1.x) &&
+				(m_Player.position.x + m_Player.collisionSize.x < seg.p0.x || m_Player.position.x - m_Player.collisionSize.x > seg.p1.x))
 				continue;
 
 			auto res = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Rock.Position, m_Rock.Radius);
@@ -127,6 +145,18 @@ namespace colossus {
 					m_Rock.Velocity -= vn * res.normal;
 				break;
 			}
+
+			auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize.y);
+			if (playerRes.hit) {
+				m_Player.isOnGround = true;
+				m_Player.position += playerRes.normal * playerRes.penetration;
+				m_Player.onGroundNormal = playerRes.normal;
+
+				float vn = dot(m_Player.velocity, playerRes.normal);
+				if (vn < 0.f)
+					m_Player.velocity -= vn * playerRes.normal;
+				break;
+			}
 		}
 	}
 
@@ -138,15 +168,16 @@ namespace colossus {
 		RenderCommand::clear();
 
 		//m_CameraController.onUpdate(delta);
-		m_CameraController.getCamera().setPosition({ m_Rock.Position, 0.f });
+		m_Player.cameraController.getCamera().setPosition({ m_Player.position, 0.f });
 
-		Renderer2D::beginScene(m_CameraController.getCamera());
+		Renderer2D::beginScene(m_Player.cameraController.getCamera());
 
 		for (auto& quad : m_TerrainRender) {
 			Renderer2D::drawRotatedQuad(vec3(quad.position, -0.1f), quad.size, quad.rotation, vec4(0.8f, 0.3f, 0.2f, 1.0f));
 		}
 
 		Renderer2D::drawRotatedQuad(m_Rock.Position, vec2(m_Rock.Radius * 2.f), m_Rock.Rotation, m_RockTexture);
+		Renderer2D::drawRotatedQuad(m_Player.position, m_Player.textureSize, m_Player.rotation, m_Player.texture);
 
 		Renderer2D::endScene();
 	}
