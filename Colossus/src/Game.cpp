@@ -49,6 +49,8 @@ namespace colossus {
 		ImGui::InputFloat("Rock Radius", &m_Rock.Radius);
 		ImGui::InputFloat("Gravity", &GRAVITY);
 		ImGui::InputFloat("MU", &MU);
+		ImGui::InputFloat("Player Speed", &m_Player.speed);
+		ImGui::InputFloat("Player Jump Speed", &m_Player.jumpSpeed);
 
 		int stateIndex = static_cast<int>(m_State);
 
@@ -117,7 +119,7 @@ namespace colossus {
 		if (!m_Player.isOnGround) {
 			m_Player.velocity.y += GRAVITY * 5 * dt; // TODO: Add player gravity factor (different from rock)
 		} else {
-			m_Player.velocity.y = m_Player.isJumping ? m_Player.jumpSpeed : 0.f;
+			m_Player.velocity.y = m_Player.isJumping ? m_Player.jumpSpeed * dt : 0.f;
 		}
 
 		m_Player.position += m_Player.velocity * dt;
@@ -130,38 +132,34 @@ namespace colossus {
 		for (int i = m_Terrain.size() - 1; i >= 0; i--) {
 			const auto& seg = m_Terrain[i];
 
-			if ((m_Rock.Position.x + m_Rock.Radius < seg.p0.x || m_Rock.Position.x - m_Rock.Radius > seg.p1.x) &&
-				(m_Player.position.x + m_Player.collisionSize.x < seg.p0.x || m_Player.position.x - m_Player.collisionSize.x > seg.p1.x))
-				continue;
+			if (!m_Rock.OnGround && m_Rock.Position.x + m_Rock.Radius >= seg.p0.x && m_Rock.Position.x - m_Rock.Radius <= seg.p1.x) {
+				auto res = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Rock.Position, m_Rock.Radius);
+				if (res.hit) {
+					m_Rock.OnGround = true;
+					m_Rock.Position += res.normal * res.penetration;
+					m_Rock.OnGroundNormal = res.normal; // <--- guardar normal
 
-			auto res = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Rock.Position, m_Rock.Radius);
-			if (res.hit) {
-				m_Rock.OnGround = true;
-				m_Rock.Position += res.normal * res.penetration;
-				m_Rock.OnGroundNormal = res.normal; // <--- guardar normal
-
-				float vn = dot(m_Rock.Velocity, res.normal);
-				if (vn < 0.f)
-					m_Rock.Velocity -= vn * res.normal;
-				break;
+					float vn = dot(m_Rock.Velocity, res.normal);
+					if (vn < 0.f)
+						m_Rock.Velocity -= vn * res.normal;
+				}
 			}
 
-			auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize.y);
-			if (playerRes.hit) {
-				m_Player.isOnGround = true;
-				m_Player.isJumping = false;
-				m_Player.position += playerRes.normal * playerRes.penetration;
-				m_Player.onGroundNormal = playerRes.normal;
+			if (!m_Player.isOnGround && m_Player.position.x + m_Player.collisionSize.x >= seg.p0.x || m_Player.position.x - m_Player.collisionSize.x <= seg.p1.x) {
+				auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize.y);
+				if (playerRes.hit) {
+					m_Player.isOnGround = true;
+					m_Player.isJumping = false;
+					m_Player.position += playerRes.normal * playerRes.penetration;
+					m_Player.onGroundNormal = playerRes.normal;
 
-				float vn = dot(m_Player.velocity, playerRes.normal);
-				if (vn < 0.f)
-					m_Player.velocity -= vn * playerRes.normal;
-				break;
+					float vn = dot(m_Player.velocity, playerRes.normal);
+					if (vn < 0.f)
+						m_Player.velocity -= vn * playerRes.normal;
+				}
 			}
 		}
-	}
-
-	
+	}	
 
 	void Game::sRender(Timestep delta) {
 
