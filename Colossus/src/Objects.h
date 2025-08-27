@@ -1,5 +1,6 @@
 #pragma once
 
+#include <time.h>
 #include <glm/glm.hpp>
 
 namespace colossus {
@@ -37,7 +38,7 @@ namespace colossus {
 		terrain.reserve(count);
 
 		// Semilla random
-		std::srand(static_cast<unsigned>(std::time(nullptr)));
+		std::srand(static_cast<unsigned>(time(nullptr)));
 
 		glm::vec2 current(0.0f, 0.0f); // inicio en el origen
 
