@@ -84,4 +84,31 @@ namespace cabrankengine {
 
         return result;
     }
+
+    CollisionResult CollisionSolver::collisionSphereSphere(const glm::vec2& s1, float r1, const glm::vec2& s2, float r2) {
+        CollisionResult result{ false, {0,0}, 0 };
+
+        vec2 diff = s2 - s1;
+        float dist2 = dot(diff, diff);
+        float rSum = r1 + r2;
+
+        if (dist2 < rSum * rSum) {
+            float dist = std::sqrt(dist2);
+
+            result.hit = true;
+
+            // normal que apunta desde s2 hacia s1
+            if (dist > 0.0001f) {
+                result.normal = (s1 - s2) / dist;
+            }
+            else {
+                // centros muy juntos, elige una normal arbitraria
+                result.normal = glm::vec2(1.0f, 0.0f);
+            }
+
+            result.penetration = rSum - dist;
+        }
+
+        return result;
+    }
 }
