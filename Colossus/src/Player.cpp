@@ -13,11 +13,11 @@ namespace colossus {
         velocity.x = 0.f;
         if (Input::isKeyPressed(Key::A)) {
             velocity.x -= speed * delta;
-        } else if (Input::isKeyPressed(Key::D)) {
+        } else if (!hittingRock && Input::isKeyPressed(Key::D)) {
             velocity.x += speed * delta;
         }
 
-        if (!isJumping) {
+        if (!hittingRock && !isJumping) {
             if (Input::isKeyPressed(Key::Space)) {
                 isJumping = true;
             }
