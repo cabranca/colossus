@@ -32,7 +32,7 @@ namespace colossus {
 			
 
 			cabrankengine::OrthographicCameraController m_CameraController; // Can zoom in and out with the mouse wheel
-			const std::string c_RockTexturePath = "assets/textures/awesomeface.png"; // Path for the texture (relative to the binary or the project directory)
+			const std::string c_RockTexturePath = "assets/textures/rock.png"; // Path for the texture (relative to the binary or the project directory)
 			cabrankengine::Ref<cabrankengine::Texture2D> m_RockTexture; // Loaded asset of the rock
 	};
 }
