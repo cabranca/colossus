@@ -2,7 +2,7 @@
 
 #include <imgui.h>
 
-#include <Cabrankengine/Core/CollsiionSolver.h>
+#include <Cabrankengine/Core/CollisionSolver.h>
 #include <Cabrankengine/Renderer/RenderCommand.h>
 #include <Cabrankengine/Renderer/Renderer2D.h>
 

@@ -1,4 +1,4 @@
-#include "CollsiionSolver.h"
+#include "CollisionSolver.h"
 
 using namespace glm;
 
