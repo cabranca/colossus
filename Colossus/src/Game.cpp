@@ -25,7 +25,6 @@ namespace colossus {
 
 	void Game::onUpdate(Timestep delta) {
 		if (m_State == GameState::Playing) {
-			//sInput();
 			m_Player.onUpdate(delta);
 
 			// --- Física con substeps ---
@@ -85,12 +84,50 @@ namespace colossus {
 		m_Player.cameraController.onEvent(event);
 	}
 
-	void Game::sInput() {
+	void Game::sMovement(float dt) {
+		updateRockPosition(dt);
+		updatePlayerPosition(dt);
 	}
 
-	void Game::sMovement(Timestep delta) {
-		float dt = static_cast<float>(delta);
+	void Game::sCollision() {
+		m_Player.hittingRock = false;
+		m_Player.isOnGround = false;
+		m_Rock.OnGround = false;
 
+		for (int i = m_Terrain.size() - 1; i >= 0; i--) {
+			const auto& seg = m_Terrain[i];
+
+			if (!m_Rock.OnGround && m_Rock.Position.x + m_Rock.Radius >= seg.p0.x && m_Rock.Position.x - m_Rock.Radius <= seg.p1.x)
+				handleRockCollision(seg);
+
+			if (!m_Player.isOnGround && m_Player.position.x + m_Player.collisionSize.x >= seg.p0.x || m_Player.position.x - m_Player.collisionSize.x <= seg.p1.x)
+				handlePlayerCollision(seg);
+		}
+
+		handlePlayerRockCollision();
+	}	
+
+	void Game::sRender() {
+
+		RenderCommand::setClearColor({ 0.1f, 0.1f, 0.1f, 1 });
+		RenderCommand::clear();
+
+		//m_CameraController.onUpdate(delta);
+		m_Player.cameraController.getCamera().setPosition({ m_Player.position, 0.f });
+
+		Renderer2D::beginScene(m_Player.cameraController.getCamera());
+
+		for (auto& quad : m_TerrainRender) {
+			Renderer2D::drawRotatedQuad(vec3(quad.position, -0.2f), quad.size, quad.rotation, vec4(0.8f, 0.3f, 0.2f, 1.0f));
+		}
+
+		Renderer2D::drawRotatedQuad(vec3(m_Rock.Position, -0.1f), vec2(m_Rock.Radius * 2.f), m_Rock.Rotation, m_RockTexture);
+		Renderer2D::drawRotatedQuad(m_Player.position, m_Player.textureSize, m_Player.rotation, m_Player.texture);
+
+		Renderer2D::endScene();
+	}
+
+	void Game::updateRockPosition(float dt) {
 		if (!m_Rock.OnGround) {
 			// caída libre
 			m_Rock.Velocity += glm::vec2(0.f, ROCK_GRAVITY) * dt;
@@ -118,53 +155,47 @@ namespace colossus {
 
 		// Actualizamos la rotación de la roca
 		m_Rock.Rotation += m_Rock.AngularVelocity * dt;
+	}
 
+	void Game::updatePlayerPosition(float dt) {
 		if (!m_Player.isOnGround) {
 			m_Player.velocity.y += PLAYER_GRAVITY * dt; // TODO: Add player gravity factor (different from rock)
-		} else {
+		}
+		else {
 			m_Player.velocity.y = m_Player.isJumping ? m_Player.jumpSpeed * dt : 0.f;
 		}
 
 		m_Player.position += m_Player.velocity * dt;
 	}
 
-	void Game::sCollision() {
-		m_Player.hittingRock = false;
-		m_Player.isOnGround = false;
-		m_Rock.OnGround = false;
+	void Game::handleRockCollision(const TerrainSegment& seg) {
+		auto res = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Rock.Position, m_Rock.Radius);
+		if (res.hit) {
+			m_Rock.OnGround = true;
+			m_Rock.Position += res.normal * res.penetration;
+			m_Rock.OnGroundNormal = res.normal; // <--- guardar normal
 
-		for (int i = m_Terrain.size() - 1; i >= 0; i--) {
-			const auto& seg = m_Terrain[i];
-
-			if (!m_Rock.OnGround && m_Rock.Position.x + m_Rock.Radius >= seg.p0.x && m_Rock.Position.x - m_Rock.Radius <= seg.p1.x) {
-				auto res = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Rock.Position, m_Rock.Radius);
-				if (res.hit) {
-					m_Rock.OnGround = true;
-					m_Rock.Position += res.normal * res.penetration;
-					m_Rock.OnGroundNormal = res.normal; // <--- guardar normal
-
-					float vn = dot(m_Rock.Velocity, res.normal);
-					if (vn < 0.f)
-						m_Rock.Velocity -= vn * res.normal;
-				}
-			}
-
-			if (!m_Player.isOnGround && m_Player.position.x + m_Player.collisionSize.x >= seg.p0.x || m_Player.position.x - m_Player.collisionSize.x <= seg.p1.x) {
-				auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize.y);
-				if (playerRes.hit) {
-					m_Player.isOnGround = true;
-					m_Player.isJumping = false;
-					m_Player.position += playerRes.normal * playerRes.penetration;
-					m_Player.onGroundNormal = playerRes.normal;
-
-					float vn = dot(m_Player.velocity, playerRes.normal);
-					if (vn < 0.f)
-						m_Player.velocity -= vn * playerRes.normal;
-				}
-			}
+			float vn = dot(m_Rock.Velocity, res.normal);
+			if (vn < 0.f)
+				m_Rock.Velocity -= vn * res.normal;
 		}
+	}
 
-		// Check Player-Rock collision
+	void Game::handlePlayerCollision(const TerrainSegment& seg) {
+		auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize.y);
+		if (playerRes.hit) {
+			m_Player.isOnGround = true;
+			m_Player.isJumping = false;
+			m_Player.position += playerRes.normal * playerRes.penetration;
+			m_Player.onGroundNormal = playerRes.normal;
+
+			float vn = dot(m_Player.velocity, playerRes.normal);
+			if (vn < 0.f)
+				m_Player.velocity -= vn * playerRes.normal;
+		}
+	}
+
+	void Game::handlePlayerRockCollision() {
 		auto res = CollisionSolver::collisionSphereSphere(m_Player.position, m_Player.collisionSize.x, m_Rock.Position, m_Rock.Radius);
 		if (res.hit) {
 			m_Player.hittingRock = true;
@@ -185,26 +216,5 @@ namespace colossus {
 			if (vn < 0.f)
 				m_Rock.Velocity -= vn * res.normal;
 		}
-	}	
-
-	void Game::sRender(Timestep delta) {
-
-		RenderCommand::setClearColor({ 0.1f, 0.1f, 0.1f, 1 });
-		RenderCommand::clear();
-
-		//m_CameraController.onUpdate(delta);
-		m_Player.cameraController.getCamera().setPosition({ m_Player.position, 0.f });
-
-		Renderer2D::beginScene(m_Player.cameraController.getCamera());
-
-		for (auto& quad : m_TerrainRender) {
-			Renderer2D::drawRotatedQuad(vec3(quad.position, -0.2f), quad.size, quad.rotation, vec4(0.8f, 0.3f, 0.2f, 1.0f));
-		}
-
-		Renderer2D::drawRotatedQuad(vec3(m_Rock.Position, -0.1f), vec2(m_Rock.Radius * 2.f), m_Rock.Rotation, m_RockTexture);
-		Renderer2D::drawRotatedQuad(m_Player.position, m_Player.textureSize, m_Player.rotation, m_Player.texture);
-
-		Renderer2D::endScene();
 	}
-
 }

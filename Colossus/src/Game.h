@@ -19,10 +19,16 @@ namespace colossus {
 			virtual void onEvent(cabrankengine::Event& event) override;
 
 		private:
-			void sInput();
-			void sMovement(cabrankengine::Timestep delta);
+			void sMovement(float delta);
 			void sCollision();
-			void sRender(cabrankengine::Timestep delta);
+			void sRender();
+
+			void updateRockPosition(float delta);
+			void updatePlayerPosition(float delta);
+
+			void handleRockCollision(const TerrainSegment& seg);
+			void handlePlayerCollision(const TerrainSegment& seg);
+			void handlePlayerRockCollision();
 
 			GameState m_State = GameState::Playing; // Current game state
 
