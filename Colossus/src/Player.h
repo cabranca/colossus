@@ -12,8 +12,8 @@ namespace colossus {
 		    glm::vec2 position = initialPosition;
             float rotation = 0.f;
             glm::vec2 velocity = {0.f, 0.f};
-            float speed = 2.0f; // Modifier for the velocity
-            float jumpSpeed = 3.0f;
+            float speed = 300.0f; // Modifier for the velocity
+            float jumpSpeed = 1000.0f;
             glm::vec2 collisionSize = {0.25f, 0.25f};
             glm::vec2 onGroundNormal = {0.f, 0.f};
             bool isOnGround = false;
