@@ -217,6 +217,9 @@ namespace colossus {
 			float vn = dot(m_Rock.Velocity, res.normal);
 			if (vn < 0.f)
 				m_Rock.Velocity -= vn * res.normal;
+
+			if (!m_Rock.OnGround)
+				m_Rock.AngularVelocity = 0.f;
 		}
 	}
 }
