@@ -9,12 +9,12 @@ namespace colossus {
 	struct Sphere {
 		glm::vec2 Position = { 17.5f, 8.f };
 		glm::vec2 Velocity = { 0.f, 0.f };
-		float Mass = 1000;
 		float Radius = 0.1f;
-		bool OnGround = false;
-		float Angle = 0.f;
 		float Rotation = 0.f;
+		float AngularVelocity = 0.f;
+		float Mass = 1000.f;
 		glm::vec2 OnGroundNormal = { 0.f, 0.f };
+		bool OnGround = false;
 	};
 
 	struct Quad {

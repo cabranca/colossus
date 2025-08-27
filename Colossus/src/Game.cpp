@@ -67,12 +67,15 @@ namespace colossus {
 			m_Sphere.Velocity += tangent * a_tang * dt;
 
 			// Actualizamos rotación según desplazamiento tangencial
-			float ds = dot(m_Sphere.Velocity * dt, tangent);
-			m_Sphere.Rotation += ds / m_Sphere.Radius;
+			float tangentialSpeed = dot(m_Sphere.Velocity, tangent);
+			m_Sphere.AngularVelocity = tangentialSpeed / m_Sphere.Radius;
 		}
 
 		// Actualizamos posición
 		m_Sphere.Position += m_Sphere.Velocity * dt;
+
+		// Actualizamos la rotación
+		m_Sphere.Rotation += m_Sphere.AngularVelocity * dt;
 	}
 
 	void Game::sCollision() {
