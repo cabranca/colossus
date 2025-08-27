@@ -10,7 +10,7 @@ namespace colossus {
 		glm::vec2 InitialPosition = { 17.5f, 8.f };
 		glm::vec2 Position = InitialPosition;       // Center of the Rock
 		glm::vec2 Velocity = { 0.f, 0.f };
-		float Radius = 0.1f;
+		float Radius = 1.0f;
 		float Rotation = 0.f;                       // In radians
 		float AngularVelocity = 0.f;
 		glm::vec2 OnGroundNormal = { 0.f, 0.f };
