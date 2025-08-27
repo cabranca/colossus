@@ -35,29 +35,53 @@ namespace colossus {
 
 	inline std::vector<TerrainSegment> generateTerrain(int count, float length) {
 		std::vector<TerrainSegment> terrain;
-		terrain.reserve(count);
+		terrain.reserve(count * 2 + 1);
 
 		// Semilla random
 		std::srand(static_cast<unsigned>(time(nullptr)));
 
 		glm::vec2 current(0.0f, 0.0f); // inicio en el origen
 
-		for (int i = 0; i < count; i++) {
-			// ángulo random entre 1° y 45°
-			float angleDeg = 1.0f + (std::rand() % 45);
+		// Guardamos los deltas para poder "reproducirlos" invertidos en Y
+		std::vector<glm::vec2> deltas;
+		deltas.reserve(count);
+
+		// --- 1) Ladera izquierda: asciende ---
+		for (int i = 0; i < count; ++i) {
+			float angleDeg = 1.0f + (std::rand() % 45);      // [1°, 45°]
 			float angleRad = glm::radians(angleDeg);
 
-			// desplazamiento
 			glm::vec2 delta(length * std::cos(angleRad),
-				length * std::sin(angleRad));
+				length * std::sin(angleRad));   // dx>0, dy>0
 
 			TerrainSegment seg;
 			seg.p0 = current;
 			seg.p1 = current + delta;
 
 			terrain.push_back(seg);
+			deltas.push_back(delta);
+			current = seg.p1;
+		}
 
-			// avanzar
+		// --- 2) Cima: un segmento horizontal ---
+		{
+			TerrainSegment horiz;
+			horiz.p0 = current;
+			horiz.p1 = current + glm::vec2(length, 0.0f);
+			terrain.push_back(horiz);
+			current = horiz.p1; // avanzamos el "cursor" a la derecha de la cima
+		}
+
+		// --- 3) Ladera derecha: mismos tramos en orden inverso, pero bajando (dy negado) ---
+		for (int i = count - 1; i >= 0; --i) {
+			glm::vec2 delta = deltas[i];
+			glm::vec2 deltaDown(delta.x, -delta.y); // mismo dx, dy invertido → baja
+
+			TerrainSegment seg;
+			seg.p0 = current;
+			seg.p1 = current + deltaDown;
+
+			terrain.push_back(seg);
 			current = seg.p1;
 		}
 
