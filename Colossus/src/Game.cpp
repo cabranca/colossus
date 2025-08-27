@@ -40,7 +40,7 @@ namespace colossus {
 
 			
 		}
-		sRender(delta);
+		sRender();
 	}
 
 	void Game::onImGuiRender() {
@@ -152,6 +152,7 @@ namespace colossus {
 
 		// Actualizamos posición de la roca
 		m_Rock.Position += m_Rock.Velocity * dt;
+		m_Rock.Position.y = clamp(m_Rock.Position.y, m_Rock.Radius, FLT_MAX);
 
 		// Actualizamos la rotación de la roca
 		m_Rock.Rotation += m_Rock.AngularVelocity * dt;
@@ -166,6 +167,7 @@ namespace colossus {
 		}
 
 		m_Player.position += m_Player.velocity * dt;
+		m_Player.position.y = clamp(m_Player.position.y, m_Player.collisionSize.y / 2, FLT_MAX);
 	}
 
 	void Game::handleRockCollision(const TerrainSegment& seg) {
