@@ -1,0 +1,25 @@
+#include <Cabrankengine/Renderer/OrthographicCameraController.h>
+#include <Cabrankengine/Renderer/Texture.h>
+
+namespace colossus {
+    class Player {
+        public:
+            Player();
+
+            void onUpdate(cabrankengine::Timestep delta);
+
+            glm::vec2 initialPosition = { 3.f, 2.f };
+		    glm::vec2 position = initialPosition;
+            float rotation = 0.f;
+            glm::vec2 velocity = {0.f, 0.f};
+            float speed = 2.0f; // Modifier for the velocity
+            glm::vec2 collisionSize = {0.25f, 0.25f};
+            glm::vec2 onGroundNormal = {0.f, 0.f};
+            bool isOnGround = false;
+
+            glm::vec2 textureSize = {0.5f, 0.5f};
+            cabrankengine::Ref<cabrankengine::Texture2D> texture;
+
+			cabrankengine::OrthographicCameraController cameraController; // Can zoom in and out with the mouse wheel
+    };
+}
