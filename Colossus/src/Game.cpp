@@ -11,7 +11,9 @@ using namespace glm;
 
 namespace colossus {
 
-	float GRAVITY = -0.98f;
+	// In capital letters cause when this is done they must be constants (even constexpr).
+	float ROCK_GRAVITY = -0.98f;
+	float PLAYER_GRAVITY = -0.98 * 5;
 	float MU = 1.f;
 
 	Game::Game() {
@@ -47,10 +49,11 @@ namespace colossus {
 		ImGui::Begin("Settings");
 
 		ImGui::InputFloat("Rock Radius", &m_Rock.Radius);
-		ImGui::InputFloat("Gravity", &GRAVITY);
+		ImGui::InputFloat("Rock Gravity", &ROCK_GRAVITY);
 		ImGui::InputFloat("MU", &MU);
 		ImGui::InputFloat("Player Speed", &m_Player.speed);
 		ImGui::InputFloat("Player Jump Speed", &m_Player.jumpSpeed);
+		ImGui::InputFloat("Player Gravity", &PLAYER_GRAVITY);
 
 		int stateIndex = static_cast<int>(m_State);
 
@@ -90,14 +93,14 @@ namespace colossus {
 
 		if (!m_Rock.OnGround) {
 			// caída libre
-			m_Rock.Velocity += glm::vec2(0.f, GRAVITY) * dt;
+			m_Rock.Velocity += glm::vec2(0.f, ROCK_GRAVITY) * dt;
 		}
 		else {
 			// Tangente al segmento
 			glm::vec2 tangent = glm::normalize(glm::vec2(-m_Rock.OnGroundNormal.y, m_Rock.OnGroundNormal.x));
 
 			// Componente de gravedad sobre la tangente
-			float g_tang = dot(vec2(0.f, GRAVITY), tangent);
+			float g_tang = dot(vec2(0.f, ROCK_GRAVITY), tangent);
 
 			// Aceleración tangencial considerando rodamiento (esfera sólida)
 			float a_tang = MU * (5.0f / 7.0f) * g_tang;
@@ -117,7 +120,7 @@ namespace colossus {
 		m_Rock.Rotation += m_Rock.AngularVelocity * dt;
 
 		if (!m_Player.isOnGround) {
-			m_Player.velocity.y += GRAVITY * 5 * dt; // TODO: Add player gravity factor (different from rock)
+			m_Player.velocity.y += PLAYER_GRAVITY * dt; // TODO: Add player gravity factor (different from rock)
 		} else {
 			m_Player.velocity.y = m_Player.isJumping ? m_Player.jumpSpeed * dt : 0.f;
 		}
@@ -159,6 +162,29 @@ namespace colossus {
 				}
 			}
 		}
+
+		// Check Player-Rock collision
+		auto res = CollisionSolver::collisionSphereSphere(m_Player.position, m_Player.collisionSize.x, m_Rock.Position, m_Rock.Radius);
+		if (res.hit) {
+			m_Rock.Position -= res.normal * res.penetration / 2.f;
+			m_Player.position += res.normal * res.penetration / 2.f;
+
+			// Ahora controlamos el movimiento de la roca
+			// Si el player está quieto → roca se frena
+			if (glm::abs(m_Player.velocity.x) < 0.001f) {
+				m_Rock.Velocity.x = 0.f;
+			}
+			else {
+				// Si el player se mueve → roca adopta la velocidad del player
+				// Podés interpolar para no hacerlo tan brusco
+				m_Rock.Velocity.x = m_Player.velocity.x;
+			}
+
+			// Opcional: frenamos velocidad vertical si la colisión es más lateral
+			float vn = dot(m_Rock.Velocity, res.normal);
+			if (vn < 0.f)
+				m_Rock.Velocity -= vn * res.normal;
+		}
 	}	
 
 	void Game::sRender(Timestep delta) {
@@ -172,10 +198,10 @@ namespace colossus {
 		Renderer2D::beginScene(m_Player.cameraController.getCamera());
 
 		for (auto& quad : m_TerrainRender) {
-			Renderer2D::drawRotatedQuad(vec3(quad.position, -0.1f), quad.size, quad.rotation, vec4(0.8f, 0.3f, 0.2f, 1.0f));
+			Renderer2D::drawRotatedQuad(vec3(quad.position, -0.2f), quad.size, quad.rotation, vec4(0.8f, 0.3f, 0.2f, 1.0f));
 		}
 
-		Renderer2D::drawRotatedQuad(m_Rock.Position, vec2(m_Rock.Radius * 2.f), m_Rock.Rotation, m_RockTexture);
+		Renderer2D::drawRotatedQuad(vec3(m_Rock.Position, -0.1f), vec2(m_Rock.Radius * 2.f), m_Rock.Rotation, m_RockTexture);
 		Renderer2D::drawRotatedQuad(m_Player.position, m_Player.textureSize, m_Player.rotation, m_Player.texture);
 
 		Renderer2D::endScene();
