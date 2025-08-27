@@ -12,9 +12,9 @@ namespace colossus {
     void Player::onUpdate(Timestep delta) {
         velocity.x = 0.f;
         if (Input::isKeyPressed(Key::A)) {
-            velocity.x -= speed;
+            velocity.x -= speed * delta;
         } else if (Input::isKeyPressed(Key::D)) {
-            velocity.x += speed;
+            velocity.x += speed * delta;
         }
 
         if (!isJumping) {
