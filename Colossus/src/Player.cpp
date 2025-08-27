@@ -16,5 +16,11 @@ namespace colossus {
         } else if (Input::isKeyPressed(Key::D)) {
             velocity.x += speed;
         }
+
+        if (!isJumping) {
+            if (Input::isKeyPressed(Key::Space)) {
+                isJumping = true;
+            }
+        }
     }
 }

@@ -115,9 +115,9 @@ namespace colossus {
 		m_Rock.Rotation += m_Rock.AngularVelocity * dt;
 
 		if (!m_Player.isOnGround) {
-			m_Player.velocity.y += GRAVITY * 2 * dt; // TODO: Add player gravity factor (different from rock)
+			m_Player.velocity.y += GRAVITY * 5 * dt; // TODO: Add player gravity factor (different from rock)
 		} else {
-			m_Player.velocity.y = 0.f;
+			m_Player.velocity.y = m_Player.isJumping ? m_Player.jumpSpeed : 0.f;
 		}
 
 		m_Player.position += m_Player.velocity * dt;
@@ -149,6 +149,7 @@ namespace colossus {
 			auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize.y);
 			if (playerRes.hit) {
 				m_Player.isOnGround = true;
+				m_Player.isJumping = false;
 				m_Player.position += playerRes.normal * playerRes.penetration;
 				m_Player.onGroundNormal = playerRes.normal;
 
