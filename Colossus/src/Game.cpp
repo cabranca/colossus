@@ -129,6 +129,7 @@ namespace colossus {
 	}
 
 	void Game::sCollision() {
+		m_Player.hittingRock = false;
 		m_Player.isOnGround = false;
 		m_Rock.OnGround = false;
 
@@ -166,8 +167,7 @@ namespace colossus {
 		// Check Player-Rock collision
 		auto res = CollisionSolver::collisionSphereSphere(m_Player.position, m_Player.collisionSize.x, m_Rock.Position, m_Rock.Radius);
 		if (res.hit) {
-			m_Rock.Position -= res.normal * res.penetration / 2.f;
-			m_Player.position += res.normal * res.penetration / 2.f;
+			m_Player.hittingRock = true;
 
 			// Ahora controlamos el movimiento de la roca
 			// Si el player está quieto → roca se frena
