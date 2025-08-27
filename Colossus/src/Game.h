@@ -6,13 +6,15 @@
 
 namespace colossus {
 
+	enum class GameState { Playing, Paused };
+
 	struct Sphere {
-		glm::vec2 Position = { 17.5f, 8.f };
+		glm::vec2 InitialPosition = { 17.5f, 8.f };
+		glm::vec2 Position = InitialPosition;
 		glm::vec2 Velocity = { 0.f, 0.f };
 		float Radius = 0.1f;
 		float Rotation = 0.f;
 		float AngularVelocity = 0.f;
-		float Mass = 1000.f;
 		glm::vec2 OnGroundNormal = { 0.f, 0.f };
 		bool OnGround = false;
 	};
@@ -49,6 +51,8 @@ namespace colossus {
 			Sphere m_Sphere;
 			std::vector<Quad> m_TerrainRender;
 			std::vector<Segment> m_Terrain;
+
+			GameState m_State = GameState::Playing;
 	};
 
 	inline std::vector<Segment> generateTerrain(int count, float length) {

@@ -1,5 +1,7 @@
 #include "Game.h"
 
+#include <imgui.h>
+
 #include <Cabrankengine/Renderer/RenderCommand.h>
 #include <Cabrankengine/Renderer/Renderer2D.h>
 #include <Cabrankengine/Core/CollsiionSolver.h>
@@ -19,24 +21,51 @@ namespace colossus {
 	}
 
 	void Game::onUpdate(Timestep delta) {
-		sInput();
+		if (m_State == GameState::Playing) {
+			sInput();
 
-		// --- Física con substeps ---
-		const float fixedDT = 1.0f / 120.0f; // 120 FPS de física
-		float remaining = static_cast<float>(delta);
+			// --- Física con substeps ---
+			const float fixedDT = 1.0f / 120.0f; // 120 FPS de física
+			float remaining = static_cast<float>(delta);
 
-		while (remaining > 0.0f) {
-			float dt = std::min(fixedDT, remaining);
-			sMovement(dt);
-			sCollision();
-			remaining -= dt;
+			while (remaining > 0.0f) {
+				float dt = std::min(fixedDT, remaining);
+				sMovement(dt);
+				sCollision();
+				remaining -= dt;
+			}
+
+			
 		}
-
 		sRender(delta);
 	}
 
 	void Game::onImGuiRender() {
+#ifdef CE_DEBUG
+		ImGui::Begin("Settings");
 
+		ImGui::InputFloat("Rock Radius", &m_Sphere.Radius);
+		ImGui::InputFloat("Gravity", &GRAVITY);
+		ImGui::InputFloat("MU", &MU);
+
+		int stateIndex = static_cast<int>(m_State);
+
+		ImGui::RadioButton("Playing", &stateIndex, 0);
+		ImGui::RadioButton("Paused", &stateIndex, 1);
+
+		m_State = static_cast<GameState>(stateIndex);
+
+		if (ImGui::Button("Reset Rock")) {
+			m_Sphere.Position = m_Sphere.InitialPosition;
+			m_Sphere.Velocity = vec2(0.f);
+			m_Sphere.AngularVelocity = 0.f;
+			m_Sphere.Rotation = 0.f;
+			m_Sphere.OnGround = false;
+			m_Sphere.OnGroundNormal = vec2(0.f);
+		}
+
+		ImGui::End();
+#endif
 	}
 
 	void Game::onEvent(Event& event) {
