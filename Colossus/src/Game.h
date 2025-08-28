@@ -1,14 +1,22 @@
 #pragma once
 
+#include <imgui.h>
+
 #include <Cabrankengine/Core/Layer.h>
 #include <Cabrankengine/Renderer/Texture.h>
 
 #include "Objects.h"
 #include "Player.h"
 
+struct ImFont;
+
 namespace colossus {
 
-	enum class GameState { Playing, Paused }; // Playing: update and render; Paused: only render
+	enum class GameState { 
+		Menu,    // Context for the player before the game
+		Playing, // Update and render
+		Paused   // Only render
+	};
 
 	class Game : public cabrankengine::Layer {
 		public:
@@ -30,7 +38,10 @@ namespace colossus {
 			void handlePlayerCollision(const TerrainSegment& seg);
 			void handlePlayerRockCollision();
 
-			GameState m_State = GameState::Playing; // Current game state
+			void renderMenu();
+			void renderSettings();
+
+			GameState m_State = GameState::Menu; // Current game state
 
 			Player m_Player; // Player character
 			Rock m_Rock; // Sphere with physics simulation 
@@ -39,5 +50,7 @@ namespace colossus {
 			
 			const std::string c_RockTexturePath = "assets/textures/rock.png"; // Path for the texture (relative to the binary or the project directory)
 			cabrankengine::Ref<cabrankengine::Texture2D> m_RockTexture; // Loaded asset of the rock
+
+			ImFont* m_Font;
 	};
 }

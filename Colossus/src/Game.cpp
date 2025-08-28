@@ -1,8 +1,8 @@
 #include "Game.h"
 
-#include <imgui.h>
-
+#include <Cabrankengine/Core/Application.h>
 #include <Cabrankengine/Core/CollisionSolver.h>
+#include <Cabrankengine/Core/Window.h>
 #include <Cabrankengine/Renderer/RenderCommand.h>
 #include <Cabrankengine/Renderer/Renderer2D.h>
 
@@ -21,6 +21,9 @@ namespace colossus {
 		m_RockTexture = Texture2D::create(c_RockTexturePath);
 		m_Terrain = generateTerrain(150, 0.2f);
 		for (const auto& segment : m_Terrain) m_TerrainRender.push_back(segmentToQuad(segment, 1.f));
+
+		ImGuiIO& io = ImGui::GetIO();
+		m_Font = io.Fonts->AddFontFromFileTTF("assets/fonts/OpenSans-Regular.ttf", 25.0f);
 	}
 
 	void Game::onUpdate(Timestep delta) {
@@ -44,40 +47,10 @@ namespace colossus {
 	}
 
 	void Game::onImGuiRender() {
-#ifdef CE_DEBUG
-		ImGui::Begin("Settings");
-
-		ImGui::InputFloat("Rock Radius", &m_Rock.Radius);
-		ImGui::InputFloat("Rock Gravity", &ROCK_GRAVITY);
-		ImGui::InputFloat("MU", &MU);
-		ImGui::InputFloat("Player Speed", &m_Player.speed);
-		ImGui::InputFloat("Player Jump Speed", &m_Player.jumpSpeed);
-		ImGui::InputFloat("Player Gravity", &PLAYER_GRAVITY);
-
-		int stateIndex = static_cast<int>(m_State);
-
-		ImGui::RadioButton("Playing", &stateIndex, 0);
-		ImGui::RadioButton("Paused", &stateIndex, 1);
-
-		m_State = static_cast<GameState>(stateIndex);
-
-		if (ImGui::Button("Reset Player")) {
-			m_Player.position = m_Player.initialPosition;
-			m_Player.velocity = vec2(0.f);
-			m_Player.isOnGround = false;
-		}
-
-		if (ImGui::Button("Reset Rock")) {
-			m_Rock.Position = m_Rock.InitialPosition;
-			m_Rock.Velocity = vec2(0.f);
-			m_Rock.AngularVelocity = 0.f;
-			m_Rock.Rotation = 0.f;
-			m_Rock.OnGround = false;
-			m_Rock.OnGroundNormal = vec2(0.f);
-		}
-
-		ImGui::End();
-#endif
+		if (m_State == GameState::Menu)
+			renderMenu();
+		else
+			renderSettings();
 	}
 
 	void Game::onEvent(Event& event) {
@@ -222,4 +195,91 @@ namespace colossus {
 				m_Rock.AngularVelocity = 0.f;
 		}
 	}
+
+	void Game::renderMenu() {
+		std::string storyText = R"(
+				Tu pueblo ha sufrido por mil años la tarea de empujar al COLOSO, una roca monumental que desciende por la montaña hacia el pueblo.
+				Hoy cumpliste la mayoría de edad por lo que es tu turno de empezar esta tarea titánica y defender a tu gente.
+				Serás capaz de llegar a la CIMA?
+			)";
+
+		// Idealmente esto se setearía en el constructor y se actualizaría con el evento de onWindowResize.
+		auto& window = Application::get().getWindow();
+		float windowWidth = (float)window.getWidth();
+		float windowHeight = (float)window.getHeight();
+
+		// Obtener el offset correcto de la ventana principal
+		ImGuiViewport* viewport = ImGui::GetMainViewport();
+
+		// Crear ventana invisible para centrar elementos
+		ImGui::SetNextWindowPos(viewport->Pos);
+		ImGui::SetNextWindowSize(ImVec2(windowWidth, windowHeight));
+		ImGui::Begin("Menu", nullptr,
+			ImGuiWindowFlags_NoBackground |
+			ImGuiWindowFlags_NoDecoration |
+			ImGuiWindowFlags_NoMove);
+
+		// Ajustar wrapping al 60% del ancho de la ventana
+		float textWidth = windowWidth * 0.6f;
+		ImGui::PushTextWrapPos(ImGui::GetCursorPos().x + textWidth);
+
+		// Calcular tamaño del texto para centrarlo
+		ImVec2 textSize = ImGui::CalcTextSize(storyText.c_str(), nullptr, false, textWidth);
+		ImGui::SetCursorPosX((windowWidth - textSize.x) * 0.5f); // centrado horizontal
+		ImGui::PushFont(m_Font);
+		ImGui::TextWrapped("%s", storyText.c_str());
+		ImGui::PopFont();
+
+		ImGui::PopTextWrapPos();
+
+		ImGui::Dummy(ImVec2(0.0f, 40.0f)); // separación vertical
+
+		// Botón centrado
+		ImVec2 buttonSize(120, 40);
+		ImGui::SetCursorPosX((windowWidth - buttonSize.x) * 0.5f);
+		if (ImGui::Button("Jugar", buttonSize)) {
+			m_State = GameState::Playing;
+		}
+
+		ImGui::End();
+	}
+
+#ifdef CE_DEBUG
+	void Game::renderSettings() {
+		ImGui::Begin("Settings");
+
+		ImGui::InputFloat("Rock Radius", &m_Rock.Radius);
+		ImGui::InputFloat("Rock Gravity", &ROCK_GRAVITY);
+		ImGui::InputFloat("MU", &MU);
+		ImGui::InputFloat("Player Speed", &m_Player.speed);
+		ImGui::InputFloat("Player Jump Speed", &m_Player.jumpSpeed);
+		ImGui::InputFloat("Player Gravity", &PLAYER_GRAVITY);
+
+		int stateIndex = static_cast<int>(m_State);
+
+		ImGui::RadioButton("Playing", &stateIndex, 1);
+		ImGui::RadioButton("Paused", &stateIndex, 2);
+
+		m_State = static_cast<GameState>(stateIndex);
+
+		if (ImGui::Button("Reset Player")) {
+			m_Player.position = m_Player.initialPosition;
+			m_Player.velocity = vec2(0.f);
+			m_Player.isOnGround = false;
+		}
+
+		if (ImGui::Button("Reset Rock")) {
+			m_Rock.Position = m_Rock.InitialPosition;
+			m_Rock.Velocity = vec2(0.f);
+			m_Rock.AngularVelocity = 0.f;
+			m_Rock.Rotation = 0.f;
+			m_Rock.OnGround = false;
+			m_Rock.OnGroundNormal = vec2(0.f);
+		}
+
+		ImGui::End();
+	}
+#else
+	void Game::renderSettings() {}
+#endif
 }
