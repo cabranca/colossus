@@ -19,7 +19,7 @@ namespace colossus {
 	Game::Game() {
 		m_Player = Player();
 		m_RockTexture = Texture2D::create(c_RockTexturePath);
-		m_Terrain = generateTerrain(100, 0.2f);
+		m_Terrain = generateTerrain(150, 0.2f);
 		for (const auto& segment : m_Terrain) m_TerrainRender.push_back(segmentToQuad(segment, 1.f));
 	}
 
