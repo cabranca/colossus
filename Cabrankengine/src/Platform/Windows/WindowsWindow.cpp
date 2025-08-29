@@ -53,11 +53,7 @@ namespace cabrankengine {
 	void WindowsWindow::init(const WindowProps& props) {
 		CE_PROFILE_FUNCTION();
 
-		m_Data.Title = props.Title;
-		m_Data.Width = props.Width;
-		m_Data.Height = props.Height;
-
-		CE_CORE_INFO("Creating window {0} ({1}, {2})", props.Title, props.Width, props.Height);
+		
 
 		if (!s_GLFWInitialized) {
 			CE_PROFILE_FUNCTION();
@@ -68,10 +64,23 @@ namespace cabrankengine {
 			s_GLFWInitialized = true;
 		}
 
+		GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+
+		// Crear ventana borderless
+		glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);  // sin bordes
+		glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);  // opcional: que no se pueda redimensionar
+
+		m_Data.Title = props.Title;
+		m_Data.Width = mode->width;
+		m_Data.Height = mode->height;
+
+		CE_CORE_INFO("Creating window {0} ({1}, {2})", props.Title, props.Width, props.Height);
+		
 		{
 			CE_PROFILE_FUNCTION();
 
-			m_Window = glfwCreateWindow(props.Width, props.Height, m_Data.Title.c_str(), nullptr, nullptr);
+			m_Window = glfwCreateWindow(m_Data.Width, m_Data.Height, m_Data.Title.c_str(), nullptr, nullptr);
 		}
 
 		m_Context = new OpenGLContext(m_Window);
