@@ -317,18 +317,38 @@ namespace colossus {
 		ImVec2 start(windowWidth / 2.f, windowHeight / 2.f);
 		ImVec2 end(mouseX, mouseY);
 
+		// --- Calcular dirección ---
+		ImVec2 dir = ImVec2(end.x - start.x, end.y - start.y);
+		float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
+
+		if (len > 0.0001f) {
+			// normalizar
+			dir.x /= len;
+			dir.y /= len;
+
+			// ángulo en radianes respecto al eje X positivo (antihorario)
+			float angle = atan2f(dir.y, dir.x);
+
+			// rango en radianes: [0°, 45°] antihorario
+			float maxAngle = 0.0f;
+			float minAngle = -45.0f * (3.14159265f / 180.0f);
+
+			if (angle < minAngle) angle = minAngle;
+			if (angle > maxAngle) angle = maxAngle;
+
+			// reconstruir dirección clamped
+			dir.x = cosf(angle);
+			dir.y = sinf(angle);
+
+			// recalcular end usando la misma longitud
+			end.x = start.x + dir.x * len;
+			end.y = start.y + dir.y * len;
+		}
+
 		// Dibuja la línea base
 		drawList->AddLine(start, end, IM_COL32(255, 0, 0, 255), 2.0f);
 
 		// --- Dibujar punta de flecha ---
-		ImVec2 dir = ImVec2(end.x - start.x, end.y - start.y);
-		float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
-		if (len > 0.0001f) {
-			dir.x /= len;
-			dir.y /= len;
-		}
-
-		// tamaño de la punta
 		float arrowSize = 12.0f;
 
 		// dirección perpendicular (para darle ancho a la punta)
