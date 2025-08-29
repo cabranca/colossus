@@ -14,6 +14,7 @@ namespace colossus {
             glm::vec2 velocity = {0.f, 0.f};
             float speed = 300.0f; // Modifier for the velocity
             float jumpSpeed = 1000.0f;
+            float pushForce = 300.0f;
             glm::vec2 collisionSize = {0.25f, 0.25f}; // TODO: can we consider this a radius?
             glm::vec2 onGroundNormal = {0.f, 0.f};
             bool isOnGround = false;

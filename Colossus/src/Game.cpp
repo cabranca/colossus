@@ -1,12 +1,18 @@
 #include "Game.h"
 
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/vector_angle.hpp>
+#include <glm/trigonometric.hpp>
 #include <Cabrankengine/Core/Application.h>
 #include <Cabrankengine/Core/CollisionSolver.h>
 #include <Cabrankengine/Core/Input.h>
 #include <Cabrankengine/Core/Window.h>
 #include <Cabrankengine/Renderer/RenderCommand.h>
 #include <Cabrankengine/Renderer/Renderer2D.h>
+
 #include "AudioSystem.h"
+
+constexpr float PI = 3.14159265358979323846f; // Define PI constant if not available
 
 using namespace cabrankengine;
 using namespace glm;
@@ -33,7 +39,7 @@ namespace colossus {
 	void Game::onUpdate(Timestep delta) {
 		if (m_State == GameState::Playing) {
 			m_Player.onUpdate(delta);
-			sInput();
+			sInput(delta);
 
 			// --- Física con substeps ---
 			const float fixedDT = 1.0f / 120.0f; // 120 FPS de física
@@ -62,11 +68,11 @@ namespace colossus {
 		m_Player.cameraController.onEvent(event);
 	}
 
-	void Game::sInput() {
+	void Game::sInput(float delta) {
 		if (Input::isMouseButtonPressed(Mouse::Button0) && m_Player.isOnGround && m_Player.hittingRock) {
 			m_Player.isPreparingPush = true;
 		} else if (m_Player.isPreparingPush) {
-			pushRock();
+			pushRock(delta);
 		}
 	}
 
@@ -209,9 +215,20 @@ namespace colossus {
 		}
 	}
 
-	void Game::pushRock() {
-		// Read angle from player
-		// Add velocity to rock using angle
+	void Game::pushRock(float delta) {
+		auto& window = Application::get().getWindow();
+		float windowWidth = (float)window.getWidth();
+		float windowHeight = (float)window.getHeight();
+
+		const vec2 mouseCoords(Input::getMouseX() - windowWidth / 2.f, Input::getMouseY() - windowHeight / 2.f);
+
+		const float angle = clamp(glm::orientedAngle(vec2(1.f,0.f), mouseCoords), 0.f, PI / 2.f);
+		
+		// Add velocity to rock using angle relative to mouse
+		const auto impulse = vec2(1.f, 1.f) * mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * m_Player.pushForce;
+
+		m_Rock.Velocity += impulse * delta;
+
 		m_Player.isPreparingPush = false;
 	}
 
