@@ -102,8 +102,9 @@ project "Colossus"
     objdir("bin-int/" .. outputdir .. "/%{prj.name}")
 
     files {"%{prj.name}/src/**.h", "%{prj.name}/src/**.cpp"}
-    includedirs {"Cabrankengine/vendor/spdlog/include", "Cabrankengine/src", "%{IncludeDir.glm}", "%{IncludeDir.ImGui}"}
-    links {"Cabrankengine", "GLFW", "glad", "ImGui"}
+    includedirs {"Cabrankengine/vendor/spdlog/include", "Cabrankengine/src", "%{IncludeDir.glm}", "%{IncludeDir.ImGui}", "%{IncludeDir.irrKlang}"}
+    libdirs {"Cabrankengine/vendor/irrklang/lib"}
+    links {"Cabrankengine", "GLFW", "glad", "ImGui", "IrrKlang"}
 
     filter "system:windows"
         systemversion "latest"
