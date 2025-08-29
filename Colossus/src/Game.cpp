@@ -62,7 +62,10 @@ namespace colossus {
 			renderMenu();
 		else {
 			renderSettings();
-			renderArrow();
+
+			if (m_Player.isPreparingPush) {
+				renderArrow();
+			}
 		}
 	}
 
