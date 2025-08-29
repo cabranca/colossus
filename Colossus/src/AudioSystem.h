@@ -2,6 +2,7 @@
 
 #include <Cabrankengine/Core/Core.h>
 #include <irrKlang.h>
+#include <string>
 
 namespace colossus {
 

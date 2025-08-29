@@ -8,14 +8,13 @@ namespace colossus {
 
 	void AudioSystem::init() {
 		s_SoundEngine = irrklang::createIrrKlangDevice();
+		s_SoundEngine->setSoundVolume(0.5f);
 		if (!s_SoundEngine) {
 			CE_CORE_ERROR("Could not initialize the sound engine!");
 		}
 		else {
 			CE_CORE_INFO("Sound engine initialized successfully.");
 		}
-		std::string_view s;
-		s.data()
 	}
 
 	void AudioSystem::playSound(const std::string& path, bool looped) {
