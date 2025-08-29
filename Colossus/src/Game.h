@@ -43,6 +43,7 @@ namespace colossus {
 
 			void renderMenu();
 			void renderSettings();
+			void renderArrow();
 
 			GameState m_State = GameState::Menu; // Current game state
 

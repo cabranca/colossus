@@ -60,8 +60,10 @@ namespace colossus {
 	void Game::onImGuiRender() {
 		if (m_State == GameState::Menu)
 			renderMenu();
-		else
+		else {
 			renderSettings();
+			renderArrow();
+		}
 	}
 
 	void Game::onEvent(Event& event) {
@@ -319,4 +321,43 @@ namespace colossus {
 #else
 	void Game::renderSettings() {}
 #endif
+
+	void Game::renderArrow() {
+		auto& window = Application::get().getWindow();
+		float windowWidth = (float)window.getWidth();
+		float windowHeight = (float)window.getHeight();
+
+		auto [mouseX, mouseY] = Input::getMousePosition();
+
+		ImDrawList* drawList = ImGui::GetForegroundDrawList();
+
+		ImVec2 start(windowWidth / 2.f, windowHeight / 2.f);
+		ImVec2 end(mouseX, mouseY);
+
+		// Dibuja la línea base
+		drawList->AddLine(start, end, IM_COL32(255, 0, 0, 255), 2.0f);
+
+		// --- Dibujar punta de flecha ---
+		ImVec2 dir = ImVec2(end.x - start.x, end.y - start.y);
+		float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
+		if (len > 0.0001f) {
+			dir.x /= len;
+			dir.y /= len;
+		}
+
+		// tamaño de la punta
+		float arrowSize = 12.0f;
+
+		// dirección perpendicular (para darle ancho a la punta)
+		ImVec2 perp(-dir.y, dir.x);
+
+		ImVec2 p1 = end;
+		ImVec2 p2 = ImVec2(end.x - dir.x * arrowSize + perp.x * (arrowSize * 0.5f),
+			end.y - dir.y * arrowSize + perp.y * (arrowSize * 0.5f));
+		ImVec2 p3 = ImVec2(end.x - dir.x * arrowSize - perp.x * (arrowSize * 0.5f),
+			end.y - dir.y * arrowSize - perp.y * (arrowSize * 0.5f));
+
+		// triángulo de la punta
+		drawList->AddTriangleFilled(p1, p2, p3, IM_COL32(255, 0, 0, 255));
+	}
 }
