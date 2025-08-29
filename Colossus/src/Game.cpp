@@ -6,6 +6,7 @@
 #include <Cabrankengine/Core/Window.h>
 #include <Cabrankengine/Renderer/RenderCommand.h>
 #include <Cabrankengine/Renderer/Renderer2D.h>
+#include "AudioSystem.h"
 
 using namespace cabrankengine;
 using namespace glm;
@@ -25,6 +26,8 @@ namespace colossus {
 
 		ImGuiIO& io = ImGui::GetIO();
 		m_Font = io.Fonts->AddFontFromFileTTF("assets/fonts/OpenSans-Regular.ttf", 25.0f);
+
+		AudioSystem::init();
 	}
 
 	void Game::onUpdate(Timestep delta) {
@@ -256,6 +259,7 @@ namespace colossus {
 		ImGui::SetCursorPosX((windowWidth - buttonSize.x) * 0.5f);
 		if (ImGui::Button("Jugar", buttonSize)) {
 			m_State = GameState::Playing;
+			AudioSystem::playSound("assets/sound/mountains.mp3", true);
 		}
 
 		ImGui::End();

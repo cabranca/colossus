@@ -13,6 +13,7 @@ IncludeDir["glad"] = "Cabrankengine/vendor/glad/include"
 IncludeDir["ImGui"] = "Cabrankengine/vendor/imgui"
 IncludeDir["glm"] = "Cabrankengine/vendor/glm"
 IncludeDir["stb_image"] = "Cabrankengine/vendor/stb_image"
+IncludeDir["irrKlang"] = "Cabrankengine/vendor/irrklang/include"
 
 include "Cabrankengine/vendor/GLFW"
 include "Cabrankengine/vendor/glad"
@@ -102,8 +103,9 @@ project "Colossus"
     objdir("bin-int/" .. outputdir .. "/%{prj.name}")
 
     files {"%{prj.name}/src/**.h", "%{prj.name}/src/**.cpp"}
-    includedirs {"Cabrankengine/vendor/spdlog/include", "Cabrankengine/src", "%{IncludeDir.glm}", "%{IncludeDir.ImGui}"}
-    links {"Cabrankengine", "GLFW", "glad", "ImGui"}
+    includedirs {"Cabrankengine/vendor/spdlog/include", "Cabrankengine/src", "%{IncludeDir.glm}", "%{IncludeDir.ImGui}", "%{IncludeDir.irrKlang}"}
+    libdirs {"Cabrankengine/vendor/irrklang/lib"}
+    links {"Cabrankengine", "GLFW", "glad", "ImGui", "IrrKlang"}
 
     filter "system:windows"
         systemversion "latest"
