@@ -212,7 +212,6 @@ namespace colossus {
 	void Game::pushRock() {
 		// Read angle from player
 		// Add velocity to rock using angle
-		CE_INFO("Pushing rock");
 		m_Player.isPreparingPush = false;
 	}
 
