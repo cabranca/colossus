@@ -2,6 +2,7 @@
 
 #include <Cabrankengine/Core/Application.h>
 #include <Cabrankengine/Core/CollisionSolver.h>
+#include <Cabrankengine/Core/Input.h>
 #include <Cabrankengine/Core/Window.h>
 #include <Cabrankengine/Renderer/RenderCommand.h>
 #include <Cabrankengine/Renderer/Renderer2D.h>
@@ -29,6 +30,7 @@ namespace colossus {
 	void Game::onUpdate(Timestep delta) {
 		if (m_State == GameState::Playing) {
 			m_Player.onUpdate(delta);
+			sInput();
 
 			// --- Física con substeps ---
 			const float fixedDT = 1.0f / 120.0f; // 120 FPS de física
@@ -55,6 +57,14 @@ namespace colossus {
 
 	void Game::onEvent(Event& event) {
 		m_Player.cameraController.onEvent(event);
+	}
+
+	void Game::sInput() {
+		if (Input::isMouseButtonPressed(Mouse::Button0) && m_Player.isOnGround && m_Player.hittingRock) {
+			m_Player.isPreparingPush = true;
+		} else if (m_Player.isPreparingPush) {
+			pushRock();
+		}
 	}
 
 	void Game::sMovement(float dt) {
@@ -194,6 +204,13 @@ namespace colossus {
 			if (!m_Rock.OnGround)
 				m_Rock.AngularVelocity = 0.f;
 		}
+	}
+
+	void Game::pushRock() {
+		// Read angle from player
+		// Add velocity to rock using angle
+		CE_INFO("Pushing rock");
+		m_Player.isPreparingPush = false;
 	}
 
 	void Game::renderMenu() {

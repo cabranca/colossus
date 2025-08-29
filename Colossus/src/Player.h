@@ -18,6 +18,7 @@ namespace colossus {
             glm::vec2 onGroundNormal = {0.f, 0.f};
             bool isOnGround = false;
             bool isJumping = false;
+            bool isPreparingPush = false;
             bool hittingRock = false;
 
             glm::vec2 textureSize = {0.5f, 0.5f};
