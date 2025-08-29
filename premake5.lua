@@ -116,6 +116,7 @@ project "Colossus"
         pic "on"
         
         links { "X11", "Xrandr", "Xi", "Xxf86vm", "Xcursor", "pthread", "dl", "GL" }
+        linkoptions { "-Wl,-rpath,'$$ORIGIN'" }
         
     filter "configurations:Debug"
         defines "CE_DEBUG"

@@ -27,6 +27,7 @@ namespace colossus {
 			virtual void onEvent(cabrankengine::Event& event) override;
 
 		private:
+			void sInput();
 			void sMovement(float delta);
 			void sCollision();
 			void sRender();
@@ -37,6 +38,8 @@ namespace colossus {
 			void handleRockCollision(const TerrainSegment& seg);
 			void handlePlayerCollision(const TerrainSegment& seg);
 			void handlePlayerRockCollision();
+
+			void pushRock();
 
 			void renderMenu();
 			void renderSettings();
