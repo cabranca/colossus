@@ -290,6 +290,7 @@ namespace colossus {
 		ImGui::InputFloat("Rock Radius", &m_Rock.Radius);
 		ImGui::InputFloat("Rock Gravity", &ROCK_GRAVITY);
 		ImGui::InputFloat("MU", &MU);
+		ImGui::InputFloat("Player Strength", &m_Player.pushForce);
 		ImGui::InputFloat("Player Speed", &m_Player.speed);
 		ImGui::InputFloat("Player Jump Speed", &m_Player.jumpSpeed);
 		ImGui::InputFloat("Player Gravity", &PLAYER_GRAVITY);
