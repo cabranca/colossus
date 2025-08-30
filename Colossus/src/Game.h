@@ -56,5 +56,7 @@ namespace colossus {
 			cabrankengine::Ref<cabrankengine::Texture2D> m_RockTexture; // Loaded asset of the rock
 
 			ImFont* m_Font;
+
+			float m_MountainTop = 0.f;
 	};
 }

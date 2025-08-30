@@ -7,7 +7,7 @@ namespace colossus {
 
 	// Rock data to make the physics simulation
 	struct Rock {
-		glm::vec2 InitialPosition = { 17.5f, 8.f };
+		glm::vec2 InitialPosition = { 3.f, 2.f };
 		glm::vec2 Position = InitialPosition;       // Center of the Rock
 		glm::vec2 Velocity = { 0.f, 0.f };
 		float Radius = 1.0f;

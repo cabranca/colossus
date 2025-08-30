@@ -3,6 +3,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/vector_angle.hpp>
 #include <glm/trigonometric.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <Cabrankengine/Core/Application.h>
 #include <Cabrankengine/Core/CollisionSolver.h>
 #include <Cabrankengine/Core/Input.h>
@@ -20,7 +21,7 @@ using namespace glm;
 namespace colossus {
 
 	// In capital letters cause when this is done they must be constants (even constexpr).
-	float ROCK_GRAVITY = -0.98f;
+	float ROCK_GRAVITY = -1.5f;
 	float PLAYER_GRAVITY = -0.98 * 5;
 	float MU = 1.f;
 
@@ -29,6 +30,7 @@ namespace colossus {
 		m_RockTexture = Texture2D::create(c_RockTexturePath);
 		m_Terrain = generateTerrain(150, 0.2f);
 		for (const auto& segment : m_Terrain) m_TerrainRender.push_back(segmentToQuad(segment, 1.f));
+		m_MountainTop = m_Terrain[m_Terrain.size() / 2].p0.x;
 
 		ImGuiIO& io = ImGui::GetIO();
 		m_Font = io.Fonts->AddFontFromFileTTF("assets/fonts/OpenSans-Regular.ttf", 25.0f);
@@ -92,6 +94,10 @@ namespace colossus {
 		m_Player.isOnGround = false;
 		m_Rock.OnGround = false;
 
+		if (m_Rock.Position.x > m_MountainTop) {
+			m_Player.endGame = true;
+		}
+
 		for (int i = m_Terrain.size() - 1; i >= 0; i--) {
 			const auto& seg = m_Terrain[i];
 
@@ -111,7 +117,10 @@ namespace colossus {
 		RenderCommand::clear();
 
 		//m_CameraController.onUpdate(delta);
-		m_Player.cameraController.getCamera().setPosition({ m_Player.position, 0.f });
+		if (!m_Player.endGame)
+			m_Player.cameraController.getCamera().setPosition({ m_Player.position, 0.f });
+		else
+			m_Player.cameraController.getCamera().setPosition({ m_Rock.Position, 0.f });
 
 		Renderer2D::beginScene(m_Player.cameraController.getCamera());
 
@@ -301,9 +310,11 @@ namespace colossus {
 	void Game::renderSettings() {
 		ImGui::Begin("Settings");
 
+		ImGui::InputFloat2("Rock Initial Position", glm::value_ptr(m_Rock.InitialPosition));
 		ImGui::InputFloat("Rock Radius", &m_Rock.Radius);
 		ImGui::InputFloat("Rock Gravity", &ROCK_GRAVITY);
 		ImGui::InputFloat("MU", &MU);
+		ImGui::InputFloat2("Player Initial Position", glm::value_ptr(m_Player.initialPosition));
 		ImGui::InputFloat("Player Strength", &m_Player.pushForce);
 		ImGui::InputFloat("Player Speed", &m_Player.speed);
 		ImGui::InputFloat("Player Jump Speed", &m_Player.jumpSpeed);
@@ -334,7 +345,26 @@ namespace colossus {
 		ImGui::End();
 	}
 #else
-	void Game::renderSettings() {}
+	void Game::renderSettings() {
+		ImGui::Begin("Settings");
+
+		if (ImGui::Button("Reset Player")) {
+			m_Player.position = m_Player.initialPosition;
+			m_Player.velocity = vec2(0.f);
+			m_Player.isOnGround = false;
+		}
+
+		if (ImGui::Button("Reset Rock")) {
+			m_Rock.Position = m_Rock.InitialPosition;
+			m_Rock.Velocity = vec2(0.f);
+			m_Rock.AngularVelocity = 0.f;
+			m_Rock.Rotation = 0.f;
+			m_Rock.OnGround = false;
+			m_Rock.OnGroundNormal = vec2(0.f);
+		}
+
+		ImGui::End();
+	}
 #endif
 
 	void Game::renderArrow() {

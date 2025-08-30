@@ -11,6 +11,7 @@ namespace colossus {
 
     void Player::onUpdate(Timestep delta) {
         velocity.x = 0.f;
+        if (endGame) return;
 
         if (isPreparingPush) return;
 
