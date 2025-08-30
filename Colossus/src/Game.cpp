@@ -21,7 +21,7 @@ using namespace glm;
 namespace colossus {
 
 	// In capital letters cause when this is done they must be constants (even constexpr).
-	float ROCK_GRAVITY = -1.5f;
+	float ROCK_GRAVITY = -5.f;
 	float PLAYER_GRAVITY = -0.98 * 5;
 	float MU = 1.f;
 
