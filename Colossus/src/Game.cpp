@@ -97,7 +97,7 @@ namespace colossus {
 			if (!m_Rock.OnGround && m_Rock.Position.x + m_Rock.Radius >= seg.p0.x && m_Rock.Position.x - m_Rock.Radius <= seg.p1.x)
 				handleRockCollision(seg);
 
-			if (!m_Player.isOnGround && m_Player.position.x + m_Player.collisionSize.x >= seg.p0.x || m_Player.position.x - m_Player.collisionSize.x <= seg.p1.x)
+			if (!m_Player.isOnGround && m_Player.position.x + m_Player.collisionSize >= seg.p0.x || m_Player.position.x - m_Player.collisionSize <= seg.p1.x)
 				handlePlayerCollision(seg);
 		}
 
@@ -164,7 +164,7 @@ namespace colossus {
 		}
 
 		m_Player.position += m_Player.velocity * dt;
-		m_Player.position.y = clamp(m_Player.position.y, m_Player.collisionSize.y / 2, FLT_MAX);
+		m_Player.position.y = clamp(m_Player.position.y, m_Player.collisionSize / 2, FLT_MAX);
 	}
 
 	void Game::handleRockCollision(const TerrainSegment& seg) {
@@ -181,7 +181,7 @@ namespace colossus {
 	}
 
 	void Game::handlePlayerCollision(const TerrainSegment& seg) {
-		auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize.y);
+		auto playerRes = CollisionSolver::collisionSphereSegment(seg.p0, seg.p1, m_Player.position, m_Player.collisionSize);
 		if (playerRes.hit) {
 			m_Player.isOnGround = true;
 			m_Player.isJumping = false;
