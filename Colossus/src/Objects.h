@@ -32,7 +32,6 @@ namespace colossus {
 		float rotation;     // In radians
 	};
 
-
 	inline std::vector<TerrainSegment> generateTerrain(int count, float length) {
 		std::vector<TerrainSegment> terrain;
 		terrain.reserve(count * 2 + 1);
