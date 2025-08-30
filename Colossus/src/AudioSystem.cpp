@@ -18,6 +18,7 @@ namespace colossus {
 	}
 
 	void AudioSystem::playSound(const std::string& path, bool looped) {
-		s_SoundEngine->play2D(path.c_str(), looped);
+		if (!s_SoundEngine->isCurrentlyPlaying(path.c_str()))
+			s_SoundEngine->play2D(path.c_str(), looped);
 	}
 }
