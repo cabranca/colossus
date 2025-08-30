@@ -16,11 +16,13 @@ namespace colossus {
             float jumpSpeed = 1000.0f;
             float pushForce = 300.0f;
             float collisionSize = 0.25f;
+            float pushRange = 0.3f;
             glm::vec2 onGroundNormal = {0.f, 0.f};
             bool isOnGround = false;
             bool isJumping = false;
             bool isPreparingPush = false;
             bool hittingRock = false;
+            bool isInPushRange = false;
 
             glm::vec2 textureSize = {0.5f, 0.5f};
             cabrankengine::Ref<cabrankengine::Texture2D> texture;

@@ -74,7 +74,7 @@ namespace colossus {
 	}
 
 	void Game::sInput(float delta) {
-		if (Input::isMouseButtonPressed(Mouse::Button0) && m_Player.isOnGround && m_Player.hittingRock) {
+		if (Input::isMouseButtonPressed(Mouse::Button0) && m_Player.isOnGround && m_Player.isInPushRange) {
 			m_Player.isPreparingPush = true;
 		} else if (m_Player.isPreparingPush) {
 			pushRock(delta);
@@ -88,6 +88,7 @@ namespace colossus {
 
 	void Game::sCollision() {
 		m_Player.hittingRock = false;
+		m_Player.isInPushRange = false;
 		m_Player.isOnGround = false;
 		m_Rock.OnGround = false;
 
@@ -195,8 +196,18 @@ namespace colossus {
 	}
 
 	void Game::handlePlayerRockCollision() {
-		auto res = CollisionSolver::collisionSphereSphere(m_Player.position, m_Player.collisionSize.x, m_Rock.Position, m_Rock.Radius);
-		if (res.hit) {
+		// Check for rock being in range for player push
+
+		auto rockInPlayerRange = CollisionSolver::collisionSphereSphere(m_Player.position, m_Player.pushRange, m_Rock.Position, m_Rock.Radius);
+		if (rockInPlayerRange.hit) {
+			m_Player.isInPushRange = true;
+		} else {
+			return; // If player is not in push range it cannot be hitting rock
+		}
+
+		// Check for player colliding with rock
+		auto playerRockCollision = CollisionSolver::collisionSphereSphere(m_Player.position, m_Player.collisionSize, m_Rock.Position, m_Rock.Radius);
+		if (playerRockCollision.hit) {
 			m_Player.hittingRock = true;
 
 			// Ahora controlamos el movimiento de la roca
@@ -211,9 +222,9 @@ namespace colossus {
 			}
 
 			// Opcional: frenamos velocidad vertical si la colisión es más lateral
-			float vn = dot(m_Rock.Velocity, res.normal);
+			float vn = dot(m_Rock.Velocity, playerRockCollision.normal);
 			if (vn < 0.f)
-				m_Rock.Velocity -= vn * res.normal;
+				m_Rock.Velocity -= vn * playerRockCollision.normal;
 
 			if (!m_Rock.OnGround)
 				m_Rock.AngularVelocity = 0.f;
@@ -232,7 +243,7 @@ namespace colossus {
 		// Add velocity to rock using angle relative to mouse
 		const auto impulse = vec2(1.f, 1.f) * mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * m_Player.pushForce;
 
-		m_Rock.Velocity += impulse * delta;
+		m_Rock.Velocity = impulse * delta;
 
 		m_Player.isPreparingPush = false;
 	}
