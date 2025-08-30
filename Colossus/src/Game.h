@@ -15,7 +15,8 @@ namespace colossus {
 	enum class GameState { 
 		Menu,    // Context for the player before the game
 		Playing, // Update and render
-		Paused   // Only render
+		Paused,  // Only render
+		Lost
 	};
 
 	class Game : public cabrankengine::Layer {
@@ -58,5 +59,10 @@ namespace colossus {
 			ImFont* m_Font;
 
 			float m_MountainTop = 0.f;
+
+			glm::vec2 m_Crowd1Pos = { -5.f, 0.f };
+			glm::vec2 m_Crowd2Pos = { 60.f, 0.f };
+			cabrankengine::Ref<cabrankengine::Texture2D> m_CrowdTexture;
+			const std::string c_ScreamPath = "assets/sound/scream.mp3";
 	};
 }

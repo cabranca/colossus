@@ -36,6 +36,8 @@ namespace colossus {
 		m_Font = io.Fonts->AddFontFromFileTTF("assets/fonts/OpenSans-Regular.ttf", 25.0f);
 
 		AudioSystem::init();
+
+		m_CrowdTexture = Texture2D::create("assets/textures/crowd.png");
 	}
 
 	void Game::onUpdate(Timestep delta) {
@@ -54,7 +56,7 @@ namespace colossus {
 				remaining -= dt;
 			}
 
-			
+
 		}
 		sRender();
 	}
@@ -94,8 +96,12 @@ namespace colossus {
 		m_Player.isOnGround = false;
 		m_Rock.OnGround = false;
 
-		if (m_Rock.Position.x > m_MountainTop) {
+		if (m_Rock.Position.x > m_MountainTop)
 			m_Player.endGame = true;
+
+		if (m_Rock.Position.x < m_Crowd1Pos.x || m_Rock.Position.x > m_Crowd2Pos.x) {
+			m_State = GameState::Lost;
+			AudioSystem::playSound(c_ScreamPath, false);
 		}
 
 		for (int i = m_Terrain.size() - 1; i >= 0; i--) {
@@ -130,6 +136,10 @@ namespace colossus {
 
 		Renderer2D::drawRotatedQuad(vec3(m_Rock.Position, -0.1f), vec2(m_Rock.Radius * 2.f), m_Rock.Rotation, m_RockTexture);
 		Renderer2D::drawRotatedQuad(m_Player.position, m_Player.textureSize, m_Player.rotation, m_Player.texture);
+		if (m_State != GameState::Lost) {
+			Renderer2D::drawQuad(vec3(m_Crowd1Pos, -0.1f), vec2(1.f), m_CrowdTexture);
+			Renderer2D::drawQuad(vec3(m_Crowd2Pos, -0.1f), vec2(1.f), m_CrowdTexture);
+		}
 
 		Renderer2D::endScene();
 	}
@@ -331,6 +341,7 @@ namespace colossus {
 			m_Player.position = m_Player.initialPosition;
 			m_Player.velocity = vec2(0.f);
 			m_Player.isOnGround = false;
+			m_State = GameState::Playing;
 		}
 
 		if (ImGui::Button("Reset Rock")) {
@@ -340,6 +351,7 @@ namespace colossus {
 			m_Rock.Rotation = 0.f;
 			m_Rock.OnGround = false;
 			m_Rock.OnGroundNormal = vec2(0.f);
+			m_State = GameState::Playing;
 		}
 
 		ImGui::End();
@@ -352,6 +364,7 @@ namespace colossus {
 			m_Player.position = m_Player.initialPosition;
 			m_Player.velocity = vec2(0.f);
 			m_Player.isOnGround = false;
+			m_State = GameState::Playing;
 		}
 
 		if (ImGui::Button("Reset Rock")) {
@@ -361,6 +374,7 @@ namespace colossus {
 			m_Rock.Rotation = 0.f;
 			m_Rock.OnGround = false;
 			m_Rock.OnGroundNormal = vec2(0.f);
+			m_State = GameState::Playing;
 		}
 
 		ImGui::End();
