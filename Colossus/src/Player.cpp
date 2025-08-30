@@ -11,6 +11,9 @@ namespace colossus {
 
     void Player::onUpdate(Timestep delta) {
         velocity.x = 0.f;
+
+        if (isPreparingPush) return;
+
         if (Input::isKeyPressed(Key::A)) {
             velocity.x -= speed * delta;
         } else if (!hittingRock && Input::isKeyPressed(Key::D)) {
